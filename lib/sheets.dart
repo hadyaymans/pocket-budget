@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'app.dart';
+import 'biometric.dart';
 import 'core.dart';
 import 'excel.dart';
 import 'excel_import.dart';
@@ -776,16 +777,36 @@ Future<void> openLockSettings() async {
     );
   }
   if (!await askPin(_t('Enter your PIN'), app.checkPin)) return;
+  final can = await biometric.available();
   await openSheet(
     _t('🔒 App lock'),
-    Btns([
-      Btn(_t('Turn off'), () {
-        closeAll();
-        app.removePin();
-        toast(_t('App lock is off'));
-      }, kind: BtnKind.danger),
-      Btn(_t('Change PIN'), choosePin, kind: BtnKind.primary),
-    ]),
+    _Live((context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SwitchListTile(
+            key: const ValueKey('bio-switch'),
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(Icons.fingerprint, size: 30, color: pal.brand),
+            title: Text(_t('Open with fingerprint or face'), style: bold),
+            subtitle: Muted(_t(can ? 'The PIN still works if it does not.' : 'No fingerprint or face that apps can use was found. Add one in the phone’s own settings, then come back.')),
+            value: app.biometricKey != null,
+            onChanged: !can && app.biometricKey == null
+                ? null
+                : (on) {
+                    if (on) {
+                      turnOnBiometric();
+                    } else {
+                      app.setBiometric(null);
+                    }
+                  },
+          ),
+          Btns([
+            Btn(_t('Turn off'), () {
+              closeAll();
+              app.removePin();
+              toast(_t('App lock is off'));
+            }, kind: BtnKind.danger),
+            Btn(_t('Change PIN'), choosePin, kind: BtnKind.primary),
+          ]),
+        ])),
   );
 }
 

@@ -5,16 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app.dart';
+import 'biometric.dart';
 import 'core.dart';
 import 'ui.dart';
 
 class PinPad extends StatefulWidget {
-  const PinPad({super.key, required this.title, required this.check, required this.onDone, required this.sideText, required this.onSide});
+  const PinPad({super.key, required this.title, required this.check, required this.onDone, required this.sideText, required this.onSide, this.onBiometric});
   final String title, sideText;
 
   /// Returns null when the PIN is accepted, otherwise the message to show.
   final Future<String?> Function(String pin) check;
   final VoidCallback onDone, onSide;
+
+  /// Shows the fingerprint or face button when given.
+  final VoidCallback? onBiometric;
   @override
   State<PinPad> createState() => _PinPadState();
 }
@@ -110,6 +114,15 @@ class _PinPadState extends State<PinPad> {
                       key('back', const Icon(Icons.backspace_outlined, semanticLabel: 'Backspace'), _back, plain: true),
                     ]),
                   ),
+                  if (widget.onBiometric != null) ...[
+                    const SizedBox(height: 18),
+                    TextButton.icon(
+                      key: const ValueKey('biometric'),
+                      onPressed: widget.onBiometric,
+                      icon: const Icon(Icons.fingerprint, size: 28),
+                      label: Text(app.t('Open with fingerprint or face'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    ),
+                  ],
                 ]),
               ),
             ),
@@ -130,9 +143,29 @@ class LockScreen extends StatefulWidget {
 
 class _LockScreenState extends State<LockScreen> {
   int _step = 0;
+  bool _asking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Asks by itself once. After a refusal it waits for the button, or the PIN.
+    if (app.biometricKey != null) WidgetsBinding.instance.addPostFrameCallback((_) => _biometric());
+  }
+
+  Future<void> _biometric() async {
+    final key = app.biometricKey;
+    if (_asking || key == null || !mounted) return;
+    _asking = true;
+    final ok = await biometric.check(key, app.t('Open Pocket Budget'), app.t('Use the PIN'));
+    _asking = false;
+    if (!ok || !mounted) return;
+    app.unlocked();
+    widget.onOpen();
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_step == 0) return PinPad(title: app.t('Enter your PIN'), check: app.checkPin, onDone: widget.onOpen, sideText: app.t('Forgot PIN?'), onSide: () => setState(() => _step = 1));
+    if (_step == 0) return PinPad(title: app.t('Enter your PIN'), check: app.checkPin, onDone: widget.onOpen, sideText: app.t('Forgot PIN?'), onSide: () => setState(() => _step = 1), onBiometric: app.biometricKey == null ? null : _biometric);
     return Material(
       color: pal.bg,
       child: SafeArea(
@@ -165,6 +198,7 @@ Future<bool> askPin(String title, Future<String?> Function(String pin) check) as
     false;
 
 Future<void> choosePin() async {
+  final isNew = !app.lockOn;
   var first = '';
   final ok = await askPin(app.t('Choose a 4-digit PIN'), (p) async {
     first = p;
@@ -174,4 +208,31 @@ Future<void> choosePin() async {
   await app.setPin(first);
   closeAll();
   toast(app.t('App lock is on'));
+  if (!isNew || !await biometric.available()) return;
+  await openSheet(
+    app.t('Open with fingerprint or face'),
+    Builder(
+      builder: (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(app.t('Use it instead of typing the PIN each time. The PIN still works if it does not.')),
+        Btns([
+          Btn(app.t('Not now'), () => closeSheet(context)),
+          Btn(app.t('Turn on'), () async {
+            if (await turnOnBiometric()) closeAll();
+          }, kind: BtnKind.primary, key: const ValueKey('bio-on')),
+        ]),
+      ]),
+    ),
+  );
+}
+
+/// Asks the device once, and remembers the choice when it says yes.
+Future<bool> turnOnBiometric() async {
+  final key = await biometric.enroll(app.t('Confirm to turn on opening with fingerprint or face'), app.t('Cancel'));
+  if (key == null) {
+    toast(app.t('It was not turned on. The PIN still works.'));
+    return false;
+  }
+  app.setBiometric(key);
+  toast(app.t('Fingerprint or face is on'));
+  return true;
 }

@@ -2,7 +2,7 @@
 
 Arabic and English expense tracker, written in Flutter. One code base for Android, iPhone and the web. The data stays on the device.
 
-Income and expenses with descriptions that complete from earlier records, quick entry ("خمسين جنيه أكل"), monthly repeating items, budgets, savings goals, search over all months, Excel export and import for transactions and goals, backup files and a PIN lock.
+Income and expenses with descriptions that complete from earlier records, quick entry ("خمسين جنيه أكل"), monthly repeating items, budgets, savings goals, search over all months, Excel export and import for transactions and goals, backup files and a lock with a PIN, fingerprint or face.
 
 ## Code
 

@@ -46,3 +46,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// The fingerprint prompt needs an AppCompat theme on older Android versions.
+dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}

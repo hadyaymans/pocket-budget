@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:app/app.dart';
+import 'package:app/biometric.dart';
 import 'package:app/core.dart';
 import 'package:app/excel.dart';
 import 'package:app/main.dart';
@@ -36,6 +37,20 @@ Json sample([String lang = 'ar']) => defaults()
       {'id': 'g1', 'name': 'عربية جديدة', 'icon': '🚗', 'color': '#7c3aed', 'target': 20000, 'initial': 500, 'deadline': '2027-12', 'startMonth': '2026-11', 'alloc': [{'from': '2026-11', 'type': 'percent', 'value': 10}], 'adjust': <dynamic>[], 'paused': false}
     ],
   });
+
+class FakeBio extends Biometric {
+  bool has = true, yes = true;
+  int asked = 0;
+  @override
+  Future<bool> available() async => has;
+  @override
+  Future<String?> enroll(String reason, String cancel) async => yes ? 'key' : null;
+  @override
+  Future<bool> check(String saved, String reason, String cancel) async {
+    asked++;
+    return yes && saved == 'key';
+  }
+}
 
 final _shot = GlobalKey();
 Future<void> start(WidgetTester t, {Json? data, Map<String, Object> prefs = const {}, Size size = const Size(390, 844)}) async {
@@ -85,9 +100,18 @@ Future<void> settleToast(WidgetTester t) async {
 
 Json last() => app.b.txns.last;
 
+Future<void> choosePinWith(WidgetTester t, Future<void> Function(String) pin) async {
+  openLockSettings();
+  await t.pumpAndSettle();
+  await tap(t, find.text(app.t('Choose a PIN')));
+  await pin('1234');
+  await pin('1234');
+}
+
 void main() {
   setUpAll(() async {
     clock = () => DateTime(2026, 12, 25, 12);
+    biometric = FakeBio()..has = false;
     hasher = (a) async => 'hash:${a.join('|')}';
     final f = FontLoader('Cairo');
     for (final x in ['Regular', 'Bold']) {
@@ -330,6 +354,56 @@ void main() {
       await tap(t, k('tab-$i'));
       expect(opacity(), o, reason: 'tab $i');
     }
+  });
+
+  testWidgets('fingerprint or face: turn on, open, refuse, PIN still works, turn off', (t) async {
+    final bio = FakeBio(), none = biometric;
+    biometric = bio;
+    addTearDown(() => biometric = none);
+    await start(t, data: sample());
+    Future<void> pin(String p) async {
+      for (final d in p.split('')) {
+        await t.tap(k('pin-$d'));
+        await t.pump();
+      }
+      await t.pumpAndSettle();
+    }
+
+    Future<void> reopen() async {
+      await t.pumpWidget(RepaintBoundary(key: _shot, child: PocketBudget(key: UniqueKey())));
+      await t.pumpAndSettle();
+    }
+
+    await choosePinWith(t, pin);
+    await tap(t, k('bio-on'));
+    expect(app.biometricKey, 'key');
+    await settleToast(t);
+    await reopen();
+    expect([bio.asked, k('pin-1').evaluate().length], [1, 0], reason: 'opens by itself');
+    bio.yes = false;
+    await reopen();
+    expect([bio.asked, k('pin-1').evaluate().length], [2, 1], reason: 'refused once, does not ask again');
+    await shot(t, '17-lock-fingerprint');
+    await pin('0000');
+    expect(k('pin-1'), findsOneWidget);
+    await pin('1234');
+    expect([k('pin-1').evaluate().length, app.biometricKey], [0, 'key']);
+    await reopen();
+    bio.yes = true;
+    await t.tap(k('biometric'));
+    await t.pumpAndSettle();
+    expect(k('pin-1'), findsNothing);
+    openLockSettings();
+    await t.pumpAndSettle();
+    await pin('1234');
+    await shot(t, '18-lock-settings');
+    await t.tap(k('bio-switch'));
+    await t.pumpAndSettle();
+    expect([app.biometricKey, app.lockOn], [null, true]);
+    await reopen();
+    expect([k('biometric').evaluate().length, k('pin-1').evaluate().length], [0, 1]);
+    app.removePin();
+    await reopen();
   });
 
   testWidgets('backup reminder', (t) async {

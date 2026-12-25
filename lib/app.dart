@@ -138,10 +138,17 @@ class AppState extends ChangeNotifier {
 
   Future<void> setPin(String pin) async {
     final salt = uid() + uid();
-    _setLock({'salt': salt, 'hash': await hasher([pin, salt])});
+    _setLock({'salt': salt, 'hash': await hasher([pin, salt]), if (biometricKey != null) 'bio': biometricKey});
   }
 
   void removePin() => _setLock({});
+
+  /// What the device gave when fingerprint or face was turned on; null when it is off.
+  String? get biometricKey => lock['bio'] is String ? lock['bio'] : null;
+  void setBiometric(String? key) => _setLock({...lock..remove('bio'), if (key != null) 'bio': key});
+
+  /// Forgets earlier wrong tries.
+  void unlocked() => _setLock({'salt': lock['salt'], 'hash': lock['hash'], if (biometricKey != null) 'bio': biometricKey});
 
   int get _wait => (((lock['until'] as num?) ?? 0) - clock().millisecondsSinceEpoch) / 1000 > 0
       ? ((((lock['until'] as num)) - clock().millisecondsSinceEpoch) / 1000).ceil()
@@ -151,7 +158,7 @@ class AppState extends ChangeNotifier {
   Future<String?> checkPin(String pin) async {
     if (_wait > 0) return t('Too many tries. Wait {0} seconds.', [_wait]);
     if (await hasher([pin, lock['salt'] as String]) == lock['hash']) {
-      _setLock({'salt': lock['salt'], 'hash': lock['hash']});
+      unlocked();
       return null;
     }
     final fails = ((lock['fails'] as num?) ?? 0).toInt() + 1;

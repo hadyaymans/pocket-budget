@@ -17,6 +17,39 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <script>
+    // Face ID or fingerprint in the browser: a passkey that stays with this device, asked for with "user verification".
+    window.deviceLock = (function () {
+      function random(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+      function text(buffer) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buffer))); }
+      function bytes(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+      return {
+        available: async function () {
+          return !!(window.PublicKeyCredential && navigator.credentials && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+        },
+        enroll: async function () {
+          var c = await navigator.credentials.create({ publicKey: {
+            challenge: random(32),
+            rp: { name: 'Pocket Budget' },
+            user: { id: random(16), name: 'Pocket Budget', displayName: 'Pocket Budget' },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'discouraged', userVerification: 'required' },
+            attestation: 'none', timeout: 60000
+          } });
+          return c ? text(c.rawId) : '';
+        },
+        check: async function (id) {
+          var c = await navigator.credentials.get({ publicKey: {
+            challenge: random(32),
+            allowCredentials: [{ type: 'public-key', id: bytes(id), transports: ['internal'] }],
+            userVerification: 'required', timeout: 60000
+          } });
+          // Bit 2 of the flags says the person was verified, not just present.
+          return !!c && text(c.rawId) === id && (new Uint8Array(c.response.authenticatorData)[32] & 4) === 4;
+        }
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
   <script>
     // Keeps the app working offline, and asks the browser not to clear its data.
