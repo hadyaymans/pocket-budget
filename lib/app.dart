@@ -138,17 +138,17 @@ class AppState extends ChangeNotifier {
 
   Future<void> setPin(String pin) async {
     final salt = uid() + uid();
-    _setLock({'salt': salt, 'hash': await hasher([pin, salt]), if (biometricKey != null) 'bio': biometricKey});
+    _setLock({'salt': salt, 'hash': await hasher([pin, salt]), 'bio': ?biometricKey});
   }
 
   void removePin() => _setLock({});
 
   /// What the device gave when fingerprint or face was turned on; null when it is off.
   String? get biometricKey => lock['bio'] is String ? lock['bio'] : null;
-  void setBiometric(String? key) => _setLock({...lock..remove('bio'), if (key != null) 'bio': key});
+  void setBiometric(String? key) => _setLock({...lock..remove('bio'), 'bio': ?key});
 
   /// Forgets earlier wrong tries.
-  void unlocked() => _setLock({'salt': lock['salt'], 'hash': lock['hash'], if (biometricKey != null) 'bio': biometricKey});
+  void unlocked() => _setLock({'salt': lock['salt'], 'hash': lock['hash'], 'bio': ?biometricKey});
 
   int get _wait => (((lock['until'] as num?) ?? 0) - clock().millisecondsSinceEpoch) / 1000 > 0
       ? ((((lock['until'] as num)) - clock().millisecondsSinceEpoch) / 1000).ceil()
