@@ -177,7 +177,7 @@ class _HomeState extends State<Home> {
                             onNotification: _onScroll,
                             child: SingleChildScrollView(
                             key: ValueKey('page-$i'),
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, i == 2 || i == 4 ? 24 : 96),
+                            padding: EdgeInsets.fromLTRB(16, 4, 16, i == 2 || i == 4 ? 24 : 96),
                             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                             child: _page(i),
                             ),
