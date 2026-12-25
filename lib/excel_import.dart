@@ -374,7 +374,7 @@ ImportPlan planImport(Budget b, Uint8List bytes) {
         }
       }
       final rule = Budget.ruleFor(g, cm), what = <String>[];
-      void note(String label, Object a, Object z) => what.add('${t(label)}: ${b.isAr ? '$z ← $a' : '$z → $a'}');
+      void note(String label, Object a, Object z) => what.add('${t(label)}: ${t('from {0} to {1}', [z, a])}');
       if (g['name'] != name) {
         note('Name', name, g['name']);
         g['name'] = name;

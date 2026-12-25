@@ -100,7 +100,7 @@ Uint8List buildWorkbook(Budget b, Statement s) {
   for (final i in order) {
     n++;
     final (date, note, category, column, amount, code) = lines[i];
-    out.write('<row r="$n">${number('A$n', _serial(date), 3)}${text('B$n', note, 4)}${text('C$n', category, 4)}${[for (var c = 0; c < 3; c++) c == column ? number('${'DEF'[c]}$n', amount, 5) : blank('${'DEF'[c]}$n', 5)].join()}${text('G$n', code, 0)}</row>');
+    out.write('<row r="$n">${number('A$n', _serial(date), 3)}${text('B$n', note, 4)}${text('C$n', category, 4)}${[for (var c = 0; c < 3; c++) c == column ? number('${'DEF'[c]}$n', amount, 5) : blank('${'DEF'[c]}$n', 5)].join()}${text('G$n', code, 11)}</row>');
   }
   final last = n < 4 ? 4 : n, total = last + 1, bal = last + 2, after = last + 3;
   String closing(int n, String label, num v, String f, int ls, int vs) => row(n, '${text('A$n', label, ls)}${blank('B$n', ls)}${blank('C$n', ls)}${formula('D$n', f, v, vs)}${blank('E$n', vs)}${blank('F$n', vs)}', 28);
@@ -118,7 +118,7 @@ Uint8List buildWorkbook(Budget b, Statement s) {
   final gs = StringBuffer(heads(1, [t('Goal name'), '${t('Target amount')} ($cur)', t('Monthly share'), t('Share type'), t('Saved before the app'), t('Start month'), t('Deadline'), '${t('Saved so far')} ($cur)', t('Code (do not change)')]));
   for (final (i, g) in b.goals.indexed) {
     final n = i + 2, r = Budget.ruleFor(g, curMonth());
-    gs.write('<row r="$n">${text('A$n', g['name'], 4)}${number('B$n', g['target'], 5)}${number('C$n', (r?['value'] as num?) ?? 0, 5)}${text('D$n', t(r?['type'] == 'fixed' ? 'Fixed amount' : '% of income'), 4)}${number('E$n', (g['initial'] as num?) ?? 0, 5)}${text('F$n', g['startMonth'], 4)}${text('G$n', (g['deadline'] as String?) ?? '', 4)}${number('H$n', b.goalSaved(g), 5)}${text('I$n', goalDetails(g), 0)}</row>');
+    gs.write('<row r="$n">${text('A$n', g['name'], 4)}${number('B$n', g['target'], 5)}${number('C$n', (r?['value'] as num?) ?? 0, 5)}${text('D$n', t(r?['type'] == 'fixed' ? 'Fixed amount' : '% of income'), 4)}${number('E$n', (g['initial'] as num?) ?? 0, 5)}${text('F$n', g['startMonth'], 4)}${text('G$n', (g['deadline'] as String?) ?? '', 4)}${number('H$n', b.goalSaved(g), 5)}${text('I$n', goalDetails(g), 11)}</row>');
   }
   final goalSheet = sheet('$gs', 1, [28, 18, 16, 18, 20, 14, 14, 18, 20], const [], hidden: 9);
   const line = '<border><left/><right/><top/><bottom style="thin"><color rgb="FFE2E8F0"/></bottom><diagonal/></border>';
@@ -127,8 +127,8 @@ Uint8List buildWorkbook(Budget b, Statement s) {
       '<fonts count="4"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts>'
       '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${['FF0F766E', 'FFF1F5F9', 'FFCCFBF1'].map((c) => '<fill><patternFill patternType="solid"><fgColor rgb="$c"/><bgColor indexed="64"/></patternFill></fill>').join()}</fills>'
       '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>$line</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-      '<cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-      '${xf(0, 1, 0, 0, '')}${xf(0, 2, 2, 0, 'horizontal="center"')}${xf(164, 0, 0, 1, 'horizontal="center"')}${xf(0, 0, 0, 1, 'wrapText="1"')}${xf(165, 0, 0, 1, '')}${xf(0, 3, 3, 0, '')}${xf(165, 3, 3, 0, '')}${xf(0, 3, 4, 0, '')}${xf(165, 3, 4, 0, 'horizontal="center"')}${xf(165, 3, 3, 0, 'horizontal="center"')}'
+      '<cellXfs count="12"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+      '${xf(0, 1, 0, 0, '')}${xf(0, 2, 2, 0, 'horizontal="center"')}${xf(164, 0, 0, 1, 'horizontal="center"')}${xf(0, 0, 0, 1, 'wrapText="1"')}${xf(165, 0, 0, 1, '')}${xf(0, 3, 3, 0, '')}${xf(165, 3, 3, 0, '')}${xf(0, 3, 4, 0, '')}${xf(165, 3, 4, 0, 'horizontal="center"')}${xf(165, 3, 3, 0, 'horizontal="center"')}${xf(49, 0, 0, 0, 'horizontal="fill"')}'
       '</cellXfs></styleSheet>';
   return _zip({
     '[Content_Types].xml': '$head<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',

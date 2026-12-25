@@ -992,8 +992,7 @@ class _ImportFormState extends State<ImportForm> {
 
   String _money(Rec r) => r.type == 'goal' ? _fmt(r.amount, '+') : _fmt(r.amount, r.type == 'income' ? '+' : '−');
 
-  /// "350 ← 400" in Arabic, "350 → 400" in English: always from the old value to the new one.
-  String _was(String old, String now) => app.b.isAr ? '$old ← $now' : '$old → $now';
+  String _was(String old, String now) => _t('from {0} to {1}', [old, now]);
   String _changes(Rec o, Rec r) => [
         if (o.amount != r.amount || o.type != r.type) _was(_money(o), _money(r)),
         if (o.note != r.note) _was(o.note.isEmpty ? '—' : o.note, r.note.isEmpty ? '—' : r.note),

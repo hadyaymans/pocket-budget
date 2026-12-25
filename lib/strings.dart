@@ -342,6 +342,7 @@ const Map<String, String> arStrings = {
   "In the file": "في الملف",
   "Change it": "تعديل",
   "Add as new": "جديدة",
+  "from {0} to {1}": "من {0} إلى {1}",
   "Skip": "تجاهل",
   "Change all": "تعديل الكل",
   "Add all as new": "الكل جديد",
