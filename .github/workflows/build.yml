@@ -1,7 +1,7 @@
 name: Build
 on:
   push:
-    branches: [main]
+    branches: [main, setup]
     paths-ignore: ['README.md']
   workflow_dispatch:
 permissions:
@@ -69,7 +69,8 @@ jobs:
   publish:
     # The web version, for iPhone: https://hadyaymans.github.io/pocket-budget/
     needs: web
-    if: github.ref == 'refs/heads/main'
+    # GitHub only lets the default branch publish.
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
       pages: write

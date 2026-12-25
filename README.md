@@ -15,7 +15,7 @@ Income and expenses with descriptions that complete from earlier records, quick 
 
 ## Builds
 
-Every change on `main` runs the tests, then builds all versions. The results are on the `builds` branch.
+Every change on the default branch runs the tests, then builds all versions. The results are on the `builds` branch.
 
 - **Android:** signed with a temporary test key. Sign it again with the real key before installing or publishing. Never add that key or its password to this repository.
 - **iPhone (web):** published with GitHub Pages. Open it in Safari, then Share > Add to Home Screen.
