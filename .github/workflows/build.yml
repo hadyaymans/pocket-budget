@@ -65,3 +65,23 @@ jobs:
       - run: flutter build web --release --no-web-resources-cdn --base-href /pocket-budget/
       - uses: actions/upload-pages-artifact@v3
         with: { path: build/web }
+  collect:
+    # Puts the results on the "builds" branch, replacing the previous ones.
+    needs: [test, android, ios, web]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/out }
+      - run: |
+          git checkout --orphan builds
+          git rm -rfq .
+          cp -r /tmp/out/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f
+          git commit -qm "Build $GITHUB_RUN_NUMBER from $GITHUB_SHA"
+          git push -qf origin builds

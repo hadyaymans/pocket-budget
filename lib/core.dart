@@ -245,7 +245,7 @@ class Budget {
     final w = DateTime.parse(d).weekday - 1, year = _y(d) == clock().year ? '' : ' ${_y(d)}';
     return isAr
         ? '${_arDays[w]}، ${int.parse(d.substring(8))} ${monthName(d)}$year'
-        : '${_enDays[w]} ${int.parse(d.substring(8))} ${monthName(d, short: true)}$year';
+        : '${_enDays[w]}${year.isEmpty ? '' : ','} ${int.parse(d.substring(8))} ${monthName(d, short: true)}$year';
   }
 
   String nDays(int n) => !isAr
