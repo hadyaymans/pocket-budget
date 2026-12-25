@@ -1,0 +1,50 @@
+Analyzing pocket-budget...                                      
+
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/lock.dart:4:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:1:1 • deprecated_member_use
+   info • 'GlobalMaterialLocalizations' is deprecated and shouldn't be used. Use GlobalMaterialLocalizations from package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:89:42 • deprecated_member_use
+   info • 'GlobalCupertinoLocalizations' is deprecated and shouldn't be used. Use GlobalCupertinoLocalizations from package:cupertino_ui/cupertino_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/main.dart:89:117 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens.dart:6:1 • deprecated_member_use
+   info • An uninitialized variable should have an explicit type annotation. Try adding a type annotation • lib/screens.dart:97:48 • prefer_typing_uninitialized_variables
+warning • The value of the local variable 'num' isn't used. Try removing the variable or using it • lib/screens.dart:97:48 • unused_local_variable
+  error • Expected to find ';' • lib/screens.dart:97:48 • expected_token
+  error • Undefined name 'bg'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:97:52 • undefined_identifier
+  error • Undefined name 'bg'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:98:26 • undefined_identifier
+  error • Undefined name 'bg'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:98:92 • undefined_identifier
+  error • Undefined name 'bg'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:98:166 • undefined_identifier
+   info • An uninitialized variable should have an explicit type annotation. Try adding a type annotation • lib/screens.dart:210:64 • prefer_typing_uninitialized_variables
+warning • The value of the local variable 'num' isn't used. Try removing the variable or using it • lib/screens.dart:210:64 • unused_local_variable
+  error • Expected to find ';' • lib/screens.dart:210:64 • expected_token
+  error • Undefined name 'target'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:210:68 • undefined_identifier
+  error • Undefined name 'target'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:223:57 • undefined_identifier
+  error • Undefined name 'target'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:225:37 • undefined_identifier
+   info • An uninitialized variable should have an explicit type annotation. Try adding a type annotation • lib/screens.dart:425:105 • prefer_typing_uninitialized_variables
+  error • Expected to find ';' • lib/screens.dart:425:105 • expected_token
+  error • Undefined name 'target'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:425:109 • undefined_identifier
+  error • Undefined name 'target'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:426:33 • undefined_identifier
+  error • Undefined name 'target'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:426:69 • undefined_identifier
+  error • The name 'num' isn't a type, so it can't be used as a type argument. Try correcting the name to an existing type, or defining a type named 'num' • lib/screens.dart:426:147 • non_type_as_type_argument
+  error • Undefined name 'target'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:426:155 • undefined_identifier
+  error • Local variable 'num' can't be referenced before it is declared. Try moving the declaration to before the first use, or renaming the local variable so that it doesn't hide a name from an enclosing scope • lib/screens.dart:427:11 • referenced_before_declaration
+  error • The name 'num' isn't a type, so it can't be used in an 'as' expression. Try changing the name to the name of an existing type, or creating a type with the name 'num' • lib/screens.dart:427:94 • cast_to_non_type
+  error • Undefined name 'target'. Try correcting the name to one that is defined, or defining the name • lib/screens.dart:458:148 • undefined_identifier
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/sheets.dart:10:1 • deprecated_member_use
+   info • An uninitialized variable should have an explicit type annotation. Try adding a type annotation • lib/sheets.dart:570:50 • prefer_typing_uninitialized_variables
+   info • The variable name 'String' isn't a lowerCamelCase identifier. Try changing the name to follow the lowerCamelCase style • lib/sheets.dart:570:50 • non_constant_identifier_names
+  error • Expected to find ';' • lib/sheets.dart:570:50 • expected_token
+  error • Undefined name 'end'. Try correcting the name to one that is defined, or defining the name • lib/sheets.dart:570:57 • undefined_identifier
+  error • Expected to find ';' • lib/sheets.dart:570:80 • expected_token
+  error • Expected an identifier • lib/sheets.dart:570:82 • missing_identifier
+  error • Unexpected text ';'. Try removing the text • lib/sheets.dart:570:82 • unexpected_token
+  error • Undefined name 'active'. Try correcting the name to one that is defined, or defining the name • lib/sheets.dart:570:84 • undefined_identifier
+  error • Undefined name 'end'. Try correcting the name to one that is defined, or defining the name • lib/sheets.dart:570:93 • undefined_identifier
+  error • Undefined name 'end'. Try correcting the name to one that is defined, or defining the name • lib/sheets.dart:570:108 • undefined_identifier
+  error • The name 'String' isn't a type, so it can't be used in an 'as' expression. Try changing the name to the name of an existing type, or creating a type with the name 'String' • lib/sheets.dart:573:49 • cast_to_non_type
+  error • Undefined name 'active'. Try correcting the name to one that is defined, or defining the name • lib/sheets.dart:574:121 • undefined_identifier
+  error • Undefined name 'end'. Try correcting the name to one that is defined, or defining the name • lib/sheets.dart:574:187 • undefined_identifier
+  error • Undefined name 'active'. Try correcting the name to one that is defined, or defining the name • lib/sheets.dart:578:25 • undefined_identifier
+  error • The name 'String' isn't a type, so it can't be used in an 'as' expression. Try changing the name to the name of an existing type, or creating a type with the name 'String' • lib/sheets.dart:588:128 • cast_to_non_type
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui.dart:7:1 • deprecated_member_use
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/app_test.dart:11:1 • deprecated_member_use
+
+46 issues found. (ran in 9.3s)

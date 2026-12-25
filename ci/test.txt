@@ -1,0 +1,446 @@
+00:00 +0: loading /home/runner/work/pocket-budget/pocket-budget/test/app_test.dart
+lib/sheets.dart:570:50: Error: Expected ';' after this.
+                final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                 ^^^^^^
+lib/sheets.dart:570:80: Error: Expected ';' after this.
+                final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                               ^^
+lib/sheets.dart:570:82: Error: Expected an identifier, but got ','.
+Try inserting an identifier before ','.
+                final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                 ^
+lib/sheets.dart:570:82: Error: Unexpected token ';'.
+                final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                 ^
+lib/sheets.dart:570:57: Error: Setter not found: 'end'.
+                final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                        ^^^
+lib/sheets.dart:570:93: Error: Undefined name 'end'.
+                final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                          ^^^
+lib/sheets.dart:570:108: Error: Undefined name 'end'.
+                final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                          ^^^
+lib/sheets.dart:570:84: Error: Setter not found: 'active'.
+                final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                   ^^^^^^
+lib/sheets.dart:573:49: Error: 'String' isn't a type.
+                    title: _title((r['note'] as String?) ?? '', r['catId']),
+                                                ^^^^^^
+lib/sheets.dart:574:121: Error: Undefined name 'active'.
+                    sub: '${_t('{0} on day {1}', [_fmt(r['amount'], r['type'] == 'income' ? '+' : '−'), r['day']])} · ${active ? _t('active') : _t('stopped after {0}', [app.b.monthLabel(end)])}',
+                                                                                          ^^^^^^
+lib/sheets.dart:574:187: Error: Undefined name 'end'.
+                    sub: '${_t('{0} on day {1}', [_fmt(r['amount'], r['type'] == 'income' ? '+' : '−'), r['day']])} · ${active ? _t('active') : _t('stopped after {0}', [app.b.monthLabel(end)])}',
+                                                                                          ^^^
+lib/sheets.dart:578:25: Error: Undefined name 'active'.
+                    if (active) ...[
+                        ^^^^^^
+lib/sheets.dart:588:128: Error: 'String' isn't a type.
+                        if (!await ask(_t('Remove “{0}” from the monthly items? Its past entries stay.', [_title((r['note'] as String?) ?? '', r['catId'])]), 'Remove')) return;
+                                                                                          ^^^^^^
+lib/screens.dart:97:48: Error: Expected ';' after this.
+              final s = b.spentIn(m, c['id']), num bg = c['budget'];
+                                               ^^^
+lib/screens.dart:97:52: Error: The setter 'bg' isn't defined for the type 'HomeTab'.
+ - 'HomeTab' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'bg'.
+              final s = b.spentIn(m, c['id']), num bg = c['budget'];
+                                                   ^^
+lib/screens.dart:98:26: Error: The getter 'bg' isn't defined for the type 'HomeTab'.
+ - 'HomeTab' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'bg'.
+              return s > bg ? '⚠️ ${t('{0} is over budget by {1}', [b.cname(c), fmt(r2(s - bg))])}' : '⏳ ${t('{0} has used {1}% of its budget', [b.cname(c), _pct(s, bg)])}';
+                         ^^
+lib/screens.dart:98:92: Error: The getter 'bg' isn't defined for the type 'HomeTab'.
+ - 'HomeTab' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'bg'.
+              return s > bg ? '⚠️ ${t('{0} is over budget by {1}', [b.cname(c), fmt(r2(s - bg))])}' : '⏳ ${t('{0} has used {1}% of its budget', [b.cname(c), _pct(s, bg)])}';
+                                                                                          ^^
+lib/screens.dart:98:166: Error: The getter 'bg' isn't defined for the type 'HomeTab'.
+ - 'HomeTab' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'bg'.
+              return s > bg ? '⚠️ ${t('{0} is over budget by {1}', [b.cname(c), fmt(r2(s - bg))])}' : '⏳ ${t('{0} has used {1}% of its budget', [b.cname(c), _pct(s, bg)])}';
+                                                                                          ^^
+lib/screens.dart:210:64: Error: Expected ';' after this.
+    final sv = app.b.goalSaved(g), gm = app.b.goalMonth(g, m), num target = g['target'];
+                                                               ^^^
+lib/screens.dart:210:68: Error: The setter 'target' isn't defined for the type '_GoalMini'.
+ - '_GoalMini' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'target'.
+    final sv = app.b.goalSaved(g), gm = app.b.goalMonth(g, m), num target = g['target'];
+                                                                   ^^^^^^
+lib/screens.dart:223:57: Error: The getter 'target' isn't defined for the type '_GoalMini'.
+ - '_GoalMini' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+            ColoredBox(color: pal.card, child: Bar(sv / target * 100, color: hex(g['color']))),
+                                                        ^^^^^^
+lib/screens.dart:225:37: Error: The getter 'target' isn't defined for the type '_GoalMini'.
+ - '_GoalMini' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+            Fit('${fmt(sv)} / ${fmt(target)}', size: 13, color: pal.muted, weight: FontWeight.w400),
+                                    ^^^^^^
+lib/screens.dart:425:105: Error: Expected ';' after this.
+    final b = app.b, cm = curMonth(), inc = b.income(cm), open = Budget.isOpen(g), sv = b.goalSaved(g), num target = g['target'];
+                                                                                          ^^^
+lib/screens.dart:426:147: Error: 'num' isn't a type.
+    final pct = open ? 0 : sv / target * 100, done = !open && sv >= target, r = Budget.ruleFor(g, cm), gm = b.goalMonth(g, cm), rem = r2(math.max<num>(0, target - sv)), paused = g['paused'] == true;
+                                                                                          ^^^
+lib/screens.dart:427:11: Error: 'num' isn't a type.
+    final num per = paused || r == null ? 0 : (r['type'] == 'percent' ? inc * (r['value'] as num) / 100 : r['value']);
+          ^^^
+lib/screens.dart:427:94: Error: 'num' isn't a type.
+    final num per = paused || r == null ? 0 : (r['type'] == 'percent' ? inc * (r['value'] as num) / 100 : r['value']);
+                                                                                          ^^^
+lib/screens.dart:425:109: Error: The setter 'target' isn't defined for the type '_GoalCard'.
+ - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'target'.
+    final b = app.b, cm = curMonth(), inc = b.income(cm), open = Budget.isOpen(g), sv = b.goalSaved(g), num target = g['target'];
+                                                                                          ^^^^^^
+lib/screens.dart:426:33: Error: The getter 'target' isn't defined for the type '_GoalCard'.
+ - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+    final pct = open ? 0 : sv / target * 100, done = !open && sv >= target, r = Budget.ruleFor(g, cm), gm = b.goalMonth(g, cm), rem = r2(math.max<num>(0, target - sv)), paused = g['paused'] == true;
+                                ^^^^^^
+lib/screens.dart:426:69: Error: The getter 'target' isn't defined for the type '_GoalCard'.
+ - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+    final pct = open ? 0 : sv / target * 100, done = !open && sv >= target, r = Budget.ruleFor(g, cm), gm = b.goalMonth(g, cm), rem = r2(math.max<num>(0, target - sv)), paused = g['paused'] == true;
+                                                                    ^^^^^^
+lib/screens.dart:426:155: Error: The getter 'target' isn't defined for the type '_GoalCard'.
+ - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+    final pct = open ? 0 : sv / target * 100, done = !open && sv >= target, r = Budget.ruleFor(g, cm), gm = b.goalMonth(g, cm), rem = r2(math.max<num>(0, target - sv)), paused = g['paused'] == true;
+                                                                                          ^^^^^^
+lib/screens.dart:458:148: Error: The getter 'target' isn't defined for the type '_GoalCard'.
+ - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+          Row(children: [Expanded(child: Fit(fmt(sv), size: 14)), const SizedBox(width: 8), Flexible(child: Fit(t('{0}% of {1}', [pct.floor(), fmt(target)]), size: 13, color: pal.muted, weight: FontWeight.w400, align: AlignmentDirectional.centerEnd))]),
+                                                                                          ^^^^^^
+00:00 +0 -1: loading /home/runner/work/pocket-budget/pocket-budget/test/app_test.dart [E]
+  Failed to load "/home/runner/work/pocket-budget/pocket-budget/test/app_test.dart":
+  Compilation failed for testPath=/home/runner/work/pocket-budget/pocket-budget/test/app_test.dart: lib/sheets.dart:570:50: Error: Expected ';' after this.
+                  final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                   ^^^^^^
+  lib/sheets.dart:570:80: Error: Expected ';' after this.
+                  final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                 ^^
+  lib/sheets.dart:570:82: Error: Expected an identifier, but got ','.
+  Try inserting an identifier before ','.
+                  final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                   ^
+  lib/sheets.dart:570:82: Error: Unexpected token ';'.
+                  final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                   ^
+  lib/sheets.dart:570:57: Error: Setter not found: 'end'.
+                  final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                          ^^^
+  lib/sheets.dart:570:93: Error: Undefined name 'end'.
+                  final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                              ^^^
+  lib/sheets.dart:570:108: Error: Undefined name 'end'.
+                  final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                                             ^^^
+  lib/sheets.dart:570:84: Error: Setter not found: 'active'.
+                  final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                                                                                     ^^^^^^
+  lib/sheets.dart:573:49: Error: 'String' isn't a type.
+                      title: _title((r['note'] as String?) ?? '', r['catId']),
+                                                  ^^^^^^
+  lib/sheets.dart:574:121: Error: Undefined name 'active'.
+                      sub: '${_t('{0} on day {1}', [_fmt(r['amount'], r['type'] == 'income' ? '+' : '−'), r['day']])} · ${active ? _t('active') : _t('stopped after {0}', [app.b.monthLabel(end)])}',
+                                                                                                                          ^^^^^^
+  lib/sheets.dart:574:187: Error: Undefined name 'end'.
+                      sub: '${_t('{0} on day {1}', [_fmt(r['amount'], r['type'] == 'income' ? '+' : '−'), r['day']])} · ${active ? _t('active') : _t('stopped after {0}', [app.b.monthLabel(end)])}',
+                                                                                                                                                                                            ^^^
+  lib/sheets.dart:578:25: Error: Undefined name 'active'.
+                      if (active) ...[
+                          ^^^^^^
+  lib/sheets.dart:588:128: Error: 'String' isn't a type.
+                          if (!await ask(_t('Remove “{0}” from the monthly items? Its past entries stay.', [_title((r['note'] as String?) ?? '', r['catId'])]), 'Remove')) return;
+                                                                                                                                 ^^^^^^
+  lib/screens.dart:97:48: Error: Expected ';' after this.
+                final s = b.spentIn(m, c['id']), num bg = c['budget'];
+                                                 ^^^
+  lib/screens.dart:97:52: Error: The setter 'bg' isn't defined for the type 'HomeTab'.
+   - 'HomeTab' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'bg'.
+                final s = b.spentIn(m, c['id']), num bg = c['budget'];
+                                                     ^^
+  lib/screens.dart:98:26: Error: The getter 'bg' isn't defined for the type 'HomeTab'.
+   - 'HomeTab' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'bg'.
+                return s > bg ? '⚠️ ${t('{0} is over budget by {1}', [b.cname(c), fmt(r2(s - bg))])}' : '⏳ ${t('{0} has used {1}% of its budget', [b.cname(c), _pct(s, bg)])}';
+                           ^^
+  lib/screens.dart:98:92: Error: The getter 'bg' isn't defined for the type 'HomeTab'.
+   - 'HomeTab' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'bg'.
+                return s > bg ? '⚠️ ${t('{0} is over budget by {1}', [b.cname(c), fmt(r2(s - bg))])}' : '⏳ ${t('{0} has used {1}% of its budget', [b.cname(c), _pct(s, bg)])}';
+                                                                                             ^^
+  lib/screens.dart:98:166: Error: The getter 'bg' isn't defined for the type 'HomeTab'.
+   - 'HomeTab' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'bg'.
+                return s > bg ? '⚠️ ${t('{0} is over budget by {1}', [b.cname(c), fmt(r2(s - bg))])}' : '⏳ ${t('{0} has used {1}% of its budget', [b.cname(c), _pct(s, bg)])}';
+                                                                                                                                                                       ^^
+  lib/screens.dart:210:64: Error: Expected ';' after this.
+      final sv = app.b.goalSaved(g), gm = app.b.goalMonth(g, m), num target = g['target'];
+                                                                 ^^^
+  lib/screens.dart:210:68: Error: The setter 'target' isn't defined for the type '_GoalMini'.
+   - '_GoalMini' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'target'.
+      final sv = app.b.goalSaved(g), gm = app.b.goalMonth(g, m), num target = g['target'];
+                                                                     ^^^^^^
+  lib/screens.dart:223:57: Error: The getter 'target' isn't defined for the type '_GoalMini'.
+   - '_GoalMini' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+              ColoredBox(color: pal.card, child: Bar(sv / target * 100, color: hex(g['color']))),
+                                                          ^^^^^^
+  lib/screens.dart:225:37: Error: The getter 'target' isn't defined for the type '_GoalMini'.
+   - '_GoalMini' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+              Fit('${fmt(sv)} / ${fmt(target)}', size: 13, color: pal.muted, weight: FontWeight.w400),
+                                      ^^^^^^
+  lib/screens.dart:425:105: Error: Expected ';' after this.
+      final b = app.b, cm = curMonth(), inc = b.income(cm), open = Budget.isOpen(g), sv = b.goalSaved(g), num target = g['target'];
+                                                                                                          ^^^
+  lib/screens.dart:426:147: Error: 'num' isn't a type.
+      final pct = open ? 0 : sv / target * 100, done = !open && sv >= target, r = Budget.ruleFor(g, cm), gm = b.goalMonth(g, cm), rem = r2(math.max<num>(0, target - sv)), paused = g['paused'] == true;
+                                                                                                                                                    ^^^
+  lib/screens.dart:427:11: Error: 'num' isn't a type.
+      final num per = paused || r == null ? 0 : (r['type'] == 'percent' ? inc * (r['value'] as num) / 100 : r['value']);
+            ^^^
+  lib/screens.dart:427:94: Error: 'num' isn't a type.
+      final num per = paused || r == null ? 0 : (r['type'] == 'percent' ? inc * (r['value'] as num) / 100 : r['value']);
+                                                                                               ^^^
+  lib/screens.dart:425:109: Error: The setter 'target' isn't defined for the type '_GoalCard'.
+   - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'target'.
+      final b = app.b, cm = curMonth(), inc = b.income(cm), open = Budget.isOpen(g), sv = b.goalSaved(g), num target = g['target'];
+                                                                                                              ^^^^^^
+  lib/screens.dart:426:33: Error: The getter 'target' isn't defined for the type '_GoalCard'.
+   - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+      final pct = open ? 0 : sv / target * 100, done = !open && sv >= target, r = Budget.ruleFor(g, cm), gm = b.goalMonth(g, cm), rem = r2(math.max<num>(0, target - sv)), paused = g['paused'] == true;
+                                  ^^^^^^
+  lib/screens.dart:426:69: Error: The getter 'target' isn't defined for the type '_GoalCard'.
+   - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+      final pct = open ? 0 : sv / target * 100, done = !open && sv >= target, r = Budget.ruleFor(g, cm), gm = b.goalMonth(g, cm), rem = r2(math.max<num>(0, target - sv)), paused = g['paused'] == true;
+                                                                      ^^^^^^
+  lib/screens.dart:426:155: Error: The getter 'target' isn't defined for the type '_GoalCard'.
+   - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+      final pct = open ? 0 : sv / target * 100, done = !open && sv >= target, r = Budget.ruleFor(g, cm), gm = b.goalMonth(g, cm), rem = r2(math.max<num>(0, target - sv)), paused = g['paused'] == true;
+                                                                                                                                                            ^^^^^^
+  lib/screens.dart:458:148: Error: The getter 'target' isn't defined for the type '_GoalCard'.
+   - '_GoalCard' is from 'package:app/screens.dart' ('lib/screens.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'target'.
+            Row(children: [Expanded(child: Fit(fmt(sv), size: 14)), const SizedBox(width: 8), Flexible(child: Fit(t('{0}% of {1}', [pct.floor(), fmt(target)]), size: 13, color: pal.muted, weight: FontWeight.w400, align: AlignmentDirectional.centerEnd))]),
+                                                                                                                                                     ^^^^^^
+  .
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 990:13               Future._propagateToListeners
+  dart:async/future_impl.dart 874:9                Future._propagateToListeners
+  dart:async/future_impl.dart 732:5                Future._completeWithValue
+  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone.dart 474:14                      Zone.runGuarded
+  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -1: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 0
+00:00 +1 -1: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 1
+00:00 +2 -1: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 2
+00:00 +2 -2: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 2 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +2 -2: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 3
+00:00 +2 -3: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 3 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +2 -3: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 4
+00:00 +2 -4: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 4 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +2 -4: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 5
+00:00 +3 -4: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 6
+00:00 +3 -5: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 6 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +3 -5: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 7
+00:00 +4 -5: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 8
+00:00 +4 -6: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 8 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +4 -6: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 9
+00:00 +5 -6: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 10
+00:00 +6 -6: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 11
+00:00 +6 -7: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 11 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +6 -7: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 12
+00:00 +6 -8: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 12 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +6 -8: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 13
+00:00 +6 -9: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 13 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +6 -9: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 14
+00:00 +6 -10: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 14 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +6 -10: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 15
+00:00 +6 -11: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 15 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +6 -11: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 16
+00:00 +6 -12: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 16 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +6 -12: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 17
+00:00 +7 -12: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 18
+00:00 +8 -12: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 19
+00:00 +9 -12: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 20
+00:00 +9 -13: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 20 [E]
+  Expected: 'Sun 20 Dec'
+    Actual: 'Sun, 20 Dec'
+     Which: is different.
+            Expected: Sun 20 Dec
+              Actual: Sun, 20 Dec
+                         ^
+             Differ at offset 3
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/core_test.dart 37:9                            main.<fn>
+  
+00:00 +9 -13: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 21
+00:00 +10 -13: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 22
+00:00 +11 -13: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 23
+00:00 +12 -13: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 24
+00:00 +13 -13: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: broken data is refused when strict and repaired when not
+00:00 +14 -13: /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: grey completion
+00:00 +15 -13: Some tests failed.
+
+Failing tests:
+  /home/runner/work/pocket-budget/pocket-budget/test/app_test.dart: loading /home/runner/work/pocket-budget/pocket-budget/test/app_test.dart
+  /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 11
+  /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 12
+  /home/runner/work/pocket-budget/pocket-budget/test/core_test.dart: same results as v6, data set 13
+  ... and 9 more
