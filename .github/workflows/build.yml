@@ -83,7 +83,7 @@ jobs:
         uses: actions/deploy-pages@v4
   collect:
     # Puts the results on the "builds" branch, replacing the previous ones.
-    needs: [test, android, ios, web]
+    needs: [test, android, web]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
