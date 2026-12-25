@@ -98,7 +98,7 @@ class _TxnFormState extends State<TxnForm> {
       note.text = q.note;
       if (q.date.isNotEmpty) date = q.date;
       final c = app.b.cat(catId);
-      hint = q.amount > 0 ? '✓ ${_fmt(q.amount, type == 'income' ? '+' : '−')} · ${c['icon']} ${app.b.cname(c)}${q.note.isEmpty ? '' : ' · ${q.note}'}${q.date.isEmpty || q.date == today() ? '' : ' · ${app.b.dayLabel(q.date)}'}' : _t('Could not find an amount yet');
+      hint = q.amount > 0 ? '• ${_fmt(q.amount, type == 'income' ? '+' : '−')} · ${c['icon']} ${app.b.cname(c)}${q.note.isEmpty ? '' : ' · ${q.note}'}${q.date.isEmpty || q.date == today() ? '' : ' · ${app.b.dayLabel(q.date)}'}' : _t('Could not find an amount yet');
     });
   }
 

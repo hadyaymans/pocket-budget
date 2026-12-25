@@ -366,7 +366,7 @@ class _HistoryTabState extends State<HistoryTab> {
             app.allMonths = !app.allMonths;
             app.refresh();
           }),
-          Link('${app.descOnly ? '✓ ' : ''}${t('Description only')}', () {
+          Link('${app.descOnly ? '• ' : ''}${t('Description only')}', () {
             app.descOnly = !app.descOnly;
             app.refresh();
           }),
