@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:app/app.dart';
 import 'package:app/core.dart';
 import 'package:app/excel.dart';
-import 'package:app/excel_import.dart';
 import 'package:app/main.dart';
 import 'package:app/sheets.dart';
 import 'package:app/ui.dart';

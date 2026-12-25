@@ -387,15 +387,16 @@ ImportPlan planImport(Budget b, Uint8List bytes) {
         g['target'] = target;
         if (target == 0) g['deadline'] = '';
       }
-      final String type = percent == null ? rule?['type'] ?? 'percent' : percent ? 'percent' : 'fixed';
-      final num value = share ?? rule?['value'] ?? 0;
+      final String oldType = rule?['type'] ?? 'percent';
+      final num oldValue = rule?['value'] ?? 0;
+      final type = percent == null ? oldType : (percent ? 'percent' : 'fixed'), value = share ?? oldValue;
       if (type == 'percent' && value > 100) {
         problem(row, '$name: ${t('Percent must be 100 or less')}');
         continue;
       }
-      if (value != (rule?['value'] ?? 0) || (value != 0 && type != rule?['type'])) {
+      if (value != oldValue || (value != 0 && type != oldType)) {
         String show(String ty, num v) => ty == 'percent' ? '${numText(v)}%' : b.fmt(v);
-        note('Monthly share', show(type, value), show(rule?['type'] ?? 'percent', rule?['value'] ?? 0));
+        note('Monthly share', show(type, value), show(oldType, oldValue));
         g['alloc'] = <dynamic>[for (final a in g['alloc']) if (a['from'] != cm) a, <String, dynamic>{'from': cm, 'type': type, 'value': value}];
         if (value > 0) g['paused'] = false;
       }
