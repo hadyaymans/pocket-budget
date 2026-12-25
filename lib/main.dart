@@ -109,13 +109,13 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   /// The tab whose list is being scrolled down, where the add button steps aside.
   int? _scrolling;
+  bool _down = false;
 
   bool _onScroll(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical || n.depth != 0) return false;
-    var away = _scrolling == app.tab;
-    if (n is UserScrollNotification && n.direction != ScrollDirection.idle) away = n.direction == ScrollDirection.reverse;
-    // The end of the page has empty room for the button.
-    if (n.metrics.extentAfter < 8 || n.metrics.extentBefore < 8) away = false;
+    if (n is UserScrollNotification && n.direction != ScrollDirection.idle) _down = n.direction == ScrollDirection.reverse;
+    // At the top, and at the end where the page leaves empty room, the button stays.
+    final away = _down && n.metrics.extentBefore >= 8 && n.metrics.extentAfter >= 8;
     if (away != (_scrolling == app.tab)) setState(() => _scrolling = away ? app.tab : null);
     return false;
   }
