@@ -551,6 +551,7 @@ class SettingsTab extends StatelessWidget {
           row(t('📤 Back up data'), t('Last: {0}', [app.meta['backup'] is String ? b.dayLabel(app.meta['backup']) : t('Never')]), openBackup),
           row(t('📥 Restore from backup'), '', openRestore),
           row('📄 ${t('Export to Excel')}', '', openExcel),
+          row('📊 ${t('Import from Excel')}', '', openImport),
           row(t('🗑️ Erase all data'), '', eraseEverything, color: pal.exp),
         ]),
       ),

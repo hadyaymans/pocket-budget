@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import 'app.dart';
 import 'core.dart';
 import 'excel.dart';
+import 'excel_import.dart';
 import 'lock.dart';
 import 'ui.dart';
 
@@ -848,7 +849,7 @@ class _ExcelFormState extends State<ExcelForm> {
   }
 
   Future<void> _export(Statement s) async {
-    if (s.rows.isEmpty) return toast(_t('Nothing was recorded in this period.'));
+    if (s.rows.isEmpty && s.moves.isEmpty) return toast(_t('Nothing was recorded in this period.'));
     if (busy) return;
     busy = true;
     final name = 'pocket-budget-${period ? '$from-to-$to' : month}.xlsx';
@@ -911,12 +912,190 @@ class _ExcelFormState extends State<ExcelForm> {
           line(_t('Expenses'), _fmt(s.expense), color: pal.exp),
           Divider(height: 12, color: pal.line),
           line(_t('Balance'), _fmt(s.balance), size: 19, color: s.balance < 0 ? pal.exp : null),
+          if (s.goals != 0) ...[
+            line(_t('To goals'), _fmt(s.goals), color: pal.goal),
+            line(_t('Left after goals'), _fmt(s.afterGoals)),
+          ],
         ]),
       ),
       const SizedBox(height: 8),
-      Muted(_t('The file lists every transaction in this period, then the totals and the balance.')),
+      Muted(_t('The file lists every transaction and goal movement in this period, then the totals and the balance. Your goals are on a second sheet.')),
       Btns([Btn(_t('Export Excel file'), () => _export(s), kind: BtnKind.primary, key: const ValueKey('export'))]),
     ]);
+  }
+}
+
+/* ---------- import from Excel ---------- */
+/// Replaced in tests, which have no file picker.
+Future<Uint8List?> Function() pickWorkbook = () async {
+  const types = XTypeGroup(label: 'Excel', extensions: ['xlsx'], mimeTypes: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/octet-stream'], uniformTypeIdentifiers: ['org.openxmlformats.spreadsheetml.sheet', 'public.data']);
+  final f = await openFile(acceptedTypeGroups: const [types]);
+  return f?.readAsBytes();
+};
+
+Future<void> openImport() => openSheet(_t('Import from Excel'), const ImportForm());
+
+class ImportForm extends StatefulWidget {
+  const ImportForm({super.key});
+  @override
+  State<ImportForm> createState() => _ImportFormState();
+}
+
+class _ImportFormState extends State<ImportForm> {
+  ImportPlan? plan;
+  bool busy = false;
+  final Map<ImportStep, int> _shown = {ImportStep.add: 30, ImportStep.edit: 30, ImportStep.ask: 30};
+
+  Future<void> _pick() async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      final bytes = await pickWorkbook();
+      if (bytes == null || !mounted) return;
+      final p = planImport(app.b, bytes);
+      setState(() => plan = p);
+    } on ImportError catch (e) {
+      toast(_t(e.message));
+    } catch (e) {
+      debugPrint('Import failed: $e');
+      toast(_t('The file could not be read.'));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  void _save() {
+    final p = plan!, n = p.count;
+    if (p.undecided) return toast(_t('Choose what to do with the lines that need your decision.'));
+    if (n == 0) return toast(_t('Nothing is selected.'));
+    Json? next;
+    String? goal;
+    try {
+      (next, goal) = applyImport(app.b, p);
+    } catch (e) {
+      debugPrint('Import refused: $e');
+      return toast(_t('The file could not be read.'));
+    }
+    if (next == null) return toast(_t('In “{0}”, more would be withdrawn than was saved. Nothing was imported.', [goal]));
+    final snap = app.snapshot();
+    app.b.s = next;
+    closeSheet(context);
+    commit();
+    toast(_t('Imported: {0}', [n]), undo: snap);
+  }
+
+  String _group(Rec r) {
+    if (r.type != 'goal') return '${app.b.cat(r.group)['icon']} ${app.b.cname(app.b.cat(r.group))}';
+    final g = [...app.b.goals, ...plan!.goals.map((c) => c.goal)].where((g) => g['id'] == r.group).firstOrNull;
+    return '${g?['icon'] ?? '🎯'} ${g?['name'] ?? ''}';
+  }
+
+  String _money(Rec r) => r.type == 'goal' ? _fmt(r.amount, '+') : _fmt(r.amount, r.type == 'income' ? '+' : '−');
+
+  /// "350 ← 400" in Arabic, "350 → 400" in English: always from the old value to the new one.
+  String _was(String old, String now) => app.b.isAr ? '$old ← $now' : '$old → $now';
+  String _changes(Rec o, Rec r) => [
+        if (o.amount != r.amount || o.type != r.type) _was(_money(o), _money(r)),
+        if (o.note != r.note) _was(o.note.isEmpty ? '—' : o.note, r.note.isEmpty ? '—' : r.note),
+        if (o.date != r.date) _was(app.b.dayLabel(o.date), app.b.dayLabel(r.date)),
+        if (o.group != r.group) _was(_group(o), _group(r)),
+      ].join('\n');
+
+  Widget _line(String title, String sub, {Widget? end, bool? on, ValueChanged<bool>? tap}) => InkWell(
+        onTap: tap == null ? null : () => tap(!on!),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(children: [
+            if (tap != null) Checkbox(value: on, onChanged: (v) => tap(v ?? false)),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: bold.copyWith(fontSize: 14)), Muted(sub)])),
+            if (end != null) ...[const SizedBox(width: 8), end],
+          ]),
+        ),
+      );
+
+  Widget _amountOf(Rec r) => ConstrainedBox(constraints: const BoxConstraints(maxWidth: 110), child: Fit(_money(r), size: 14, align: AlignmentDirectional.centerEnd, color: r.type == 'income' ? pal.inc : r.type == 'goal' ? pal.goal : null));
+
+  List<Widget> _section(ImportStep step, String title, Widget Function(ImportItem x) build) {
+    final l = plan!.of(step).toList(), n = _shown[step]!;
+    if (l.isEmpty) return const [];
+    return [
+      Label('$title (${l.length})'),
+      Rows([for (final x in l.take(n)) build(x)]),
+      if (l.length > n) Center(child: Link(_t('Show more ({0})', [l.length - n]), () => setState(() => _shown[step] = n + 100))),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = plan;
+    if (p == null) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(_t('Choose a file exported from this app, even after editing it or adding lines, or any sheet with these columns: date, description, category, income, expenses.')),
+        const SizedBox(height: 8),
+        Muted(_t('You will see what changes before anything is saved. Lines missing from the file are never deleted from the app.')),
+        Btns([Btn(busy ? '…' : '📁 ${_t('Choose an Excel file')}', busy ? null : _pick, kind: BtnKind.primary, key: const ValueKey('pick'))]),
+      ]);
+    }
+    final asks = p.of(ImportStep.ask).toList();
+    Widget stat(int n, String l, Color c) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(color: pal.soft, borderRadius: BorderRadius.circular(99)),
+          child: Text('$n $l', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c)),
+        );
+    void all(Choice c) => setState(() {
+          for (final x in asks) {
+            x.choice = c;
+          }
+        });
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        stat(p.of(ImportStep.add).length, _t('new'), pal.inc),
+        stat(p.of(ImportStep.edit).length, _t('changed'), pal.brand),
+        if (asks.isNotEmpty) stat(asks.length, _t('need your decision'), pal.warn),
+        if (p.goals.isNotEmpty) stat(p.goals.length, _t('goals'), pal.goal),
+        stat(p.same, _t('already there'), pal.muted),
+      ]),
+      const SizedBox(height: 8),
+      if (p.unknown > 0) Muted(_t('{0} lines have a category the app does not know. They go to “Other”.', [p.unknown])),
+      if (p.shares > 0) Muted(_t('Monthly shares of goals are not imported. The app works them out from your income.')),
+      if (p.problems.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Warn('⚠️ ${_t('Lines that will be skipped ({0})', [p.problems.length])}\n${p.problems.take(20).join('\n')}${p.problems.length > 20 ? '\n…' : ''}'),
+      ],
+      ..._section(
+        ImportStep.ask,
+        _t('Need your decision'),
+        (x) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('${app.b.dayLabel(x.rec.date)} · ${_group(x.rec)}', style: bold.copyWith(fontSize: 14)),
+            Muted('${_t('In the app')}: ${_money(x.old!)}${x.old!.note.isEmpty ? '' : ' · ${x.old!.note}'}'),
+            Muted('${_t('In the file')}: ${_money(x.rec)}${x.rec.note.isEmpty ? '' : ' · ${x.rec.note}'}'),
+            const SizedBox(height: 6),
+            Seg({'edit': _t('Change it'), 'add': _t('Add as new'), 'skip': _t('Skip')}, x.choice?.name ?? '', (v) => setState(() => x.choice = Choice.values.byName(v)), key: ValueKey('ask-${x.rec.row}')),
+          ]),
+        ),
+      ),
+      if (asks.length > 1) Wrap(alignment: WrapAlignment.center, spacing: 8, children: [Link(_t('Change all'), () => all(Choice.edit)), Link(_t('Add all as new'), () => all(Choice.add)), Link(_t('Skip all'), () => all(Choice.skip))]),
+      if (p.goals.isNotEmpty) ...[
+        Label('${_t('Goals')} (${p.goals.length})'),
+        Rows([for (final c in p.goals) _line('${c.goal['icon']} ${c.goal['name']}', c.isNew ? _t('New goal') : c.what.join('\n'), on: c.on, tap: (v) => setState(() => _goal(c, v)))]),
+      ],
+      ..._section(ImportStep.edit, _t('Changed'), (x) => _line('${x.old!.note.isEmpty ? _group(x.old!) : x.old!.note} · ${app.b.dayLabel(x.old!.date)}', _changes(x.old!, x.rec), on: x.on, tap: (v) => setState(() => x.on = v))),
+      ..._section(ImportStep.add, _t('New'), (x) => _line(x.rec.note.isEmpty ? _group(x.rec) : x.rec.note, '${_group(x.rec)} · ${app.b.dayLabel(x.rec.date)}', end: _amountOf(x.rec), on: x.on, tap: (v) => setState(() => x.on = v))),
+      if (p.items.isEmpty && p.goals.isEmpty) Empty('👌', _t('Everything in this file is already in the app.')),
+      Btns([Btn(_t('Cancel'), () => closeSheet(context)), if (p.items.isNotEmpty || p.goals.isNotEmpty) Btn('${_t('Import')} (${p.count})', _save, kind: BtnKind.primary, key: const ValueKey('import'))]),
+    ]);
+  }
+
+  /// Leaving out a new goal leaves out its movements too.
+  void _goal(GoalChange c, bool on) {
+    c.on = on;
+    if (c.isNew) {
+      for (final x in plan!.items) {
+        if (x.rec.type == 'goal' && x.rec.group == c.goal['id']) x.on = on;
+      }
+    }
   }
 }
 

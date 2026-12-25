@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:app/app.dart';
 import 'package:app/core.dart';
 import 'package:app/excel.dart';
+import 'package:app/excel_import.dart';
 import 'package:app/main.dart';
 import 'package:app/sheets.dart';
 import 'package:app/ui.dart';
@@ -268,6 +269,7 @@ void main() {
     final all = statement(app.b, '2000-01-01', '2099-12-31');
     expect([all.rows.length, all.balance], [app.b.txns.length, r2(app.b.txns.fold<num>(0, (a, x) => a + (x['type'] == 'income' ? x['amount'] : -x['amount'])))]);
     expect(statement(app.b, '2026-12-01', '2026-12-31').goals, app.b.goalOut('2026-12'));
+    expect([all.goals, all.moves.length], [r2(app.b.goalSaved(app.b.goals.first) - 500), 2]);
     app.s['lang'] = 'en';
     File('test/shots/all-en.xlsx').writeAsBytesSync(buildWorkbook(app.b, all));
     // A month with nothing in it is not exported.
@@ -278,6 +280,33 @@ void main() {
     await t.pumpAndSettle();
     await tap(t, k('export'));
     expect(sent.length, 2);
+    await settleToast(t);
+  });
+
+  testWidgets('Excel import: preview, decide, save and undo', (t) async {
+    await start(t, data: sample());
+    final real = pickWorkbook, before = jsonEncode(app.b.s);
+    addTearDown(() => pickWorkbook = real);
+    await tap(t, k('tab-4'));
+    await tap(t, find.text('📊 ${app.t('Import from Excel')}'));
+    pickWorkbook = () async => Uint8List.fromList(utf8.encode('not a workbook'));
+    await tap(t, k('pick'));
+    expect(k('pick'), findsOneWidget);
+    await settleToast(t);
+    pickWorkbook = () async => File('test/own_sheet.xlsx').readAsBytesSync();
+    await tap(t, k('pick'));
+    await shot(t, '13-import');
+    await tap(t, k('import'));
+    expect(jsonEncode(app.b.s), before, reason: 'waits for the decision');
+    await settleToast(t);
+    await tap(t, find.descendant(of: find.byWidgetPredicate((w) => w is Seg), matching: k('seg-edit')));
+    await shot(t, '14-import-decided');
+    await tap(t, k('import'));
+    expect(app.b.txns.firstWhere((x) => x['id'] == 'a3')['amount'], 400);
+    expect(app.b.goals.length, 2);
+    await t.tap(find.text(app.t('Undo')));
+    await t.pumpAndSettle();
+    expect(jsonEncode(app.b.s), before);
     await settleToast(t);
   });
 
@@ -359,7 +388,7 @@ void main() {
       }
       for (final open in <Future<void> Function()>[
         () => openTxn(null), () => openTxn(app.b.txns.first), () => openGoal(null), () => openGoal(app.b.goals.first), () => openGoalMoney(app.b.goals.first, 1), //
-        () => openBudget(app.b.cat('food')), () => openCategory(null), openCategories, openRecurring, openDescriptions, openCurrency, openBackup, openExcel, openRestore,
+        () => openBudget(app.b.cat('food')), () => openCategory(null), openCategories, openRecurring, openDescriptions, openCurrency, openBackup, openExcel, openImport, openRestore,
       ]) {
         open();
         await t.pumpAndSettle();
