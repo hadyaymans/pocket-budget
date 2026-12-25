@@ -231,15 +231,17 @@ const _goalHeads = {
   'code': ['Code (do not change)', 'code', 'الكود'],
 };
 
-/// Which column holds what, or null when the row is not a heading row.
+String _bare(Object? v) => _key(v).replaceFirst(RegExp('^ال'), '');
+
+/// Which column holds what, by its heading in either language, with or without "ال".
 Map<String, int> _columns(Map<int, Object> row, Map<String, List<String>> names) {
   final out = <String, int>{};
   for (final e in row.entries) {
     if (e.value is num) continue;
-    final h = _key(_text(e.value).replaceAll(RegExp(r'\([^)]*\)'), '')), full = _key(e.value);
+    final h = _bare(_text(e.value).replaceAll(RegExp(r'\([^)]*\)'), '')), full = _bare(e.value);
     for (final n in names.entries) {
       if (out.containsKey(n.key)) continue;
-      if (n.value.expand((x) => [x, if (arStrings[x] != null) arStrings[x]!]).any((x) => _key(x) == h || _key(x) == full)) {
+      if (n.value.expand((x) => [x, if (arStrings[x] != null) arStrings[x]!]).any((x) => _bare(x) == h || _bare(x) == full)) {
         out[n.key] = e.key;
         break;
       }
