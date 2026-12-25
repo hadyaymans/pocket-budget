@@ -861,7 +861,7 @@ class _ExcelFormState extends State<ExcelForm> {
     final s = statement(app.b, from, to);
     Widget line(String l, String v, {Color? color, double size = 15}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(children: [Expanded(child: Text(l, style: size > 15 ? bold : null)), const SizedBox(width: 8), Flexible(child: Fit(v, size: size, color: color, align: AlignmentDirectional.centerEnd))]),
+          child: Row(children: [Expanded(child: Text(l, style: size > 15 ? bold : null)), const SizedBox(width: 8), Expanded(child: Align(alignment: AlignmentDirectional.centerEnd, child: Fit(v, size: size, color: color, align: AlignmentDirectional.centerEnd)))]),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Seg({'month': _t('A full month'), 'period': _t('From date to date')}, period ? 'period' : 'month', (v) {
