@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -99,8 +100,26 @@ class _PocketBudgetState extends State<PocketBudget> with WidgetsBindingObserver
       );
 }
 
-class Home extends StatelessWidget {
+class Home extends StatefulWidget {
   const Home({super.key});
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  /// The tab whose list is being scrolled down, where the add button steps aside.
+  int? _scrolling;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical || n.depth != 0) return false;
+    var away = _scrolling == app.tab;
+    if (n is UserScrollNotification && n.direction != ScrollDirection.idle) away = n.direction == ScrollDirection.reverse;
+    // The end of the page has empty room for the button.
+    if (n.metrics.extentAfter < 8 || n.metrics.extentBefore < 8) away = false;
+    if (away != (_scrolling == app.tab)) setState(() => _scrolling = away ? app.tab : null);
+    return false;
+  }
+
   static const _tabs = [('Home', Icons.home_outlined), ('History', Icons.notes), ('Goals', Icons.track_changes), ('Budget', Icons.pie_chart_outline), ('Settings', Icons.settings_outlined)];
   // Deliberately not const: a new instance makes the page rebuild when the data changes.
   // ignore_for_file: prefer_const_constructors
@@ -135,6 +154,8 @@ class Home extends StatelessWidget {
                 if (!did) app.go(0);
               },
               child: Scaffold(
+                floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+                floatingActionButton: _AddButton(visible: (i == 0 || i == 1 || i == 3) && _scrolling != i && MediaQuery.viewInsetsOf(context).bottom == 0),
                 body: SafeArea(
                   bottom: false,
                   child: Center(
@@ -152,11 +173,14 @@ class Home extends StatelessWidget {
                           ),
                         ),
                         Expanded(
-                          child: SingleChildScrollView(
+                          child: NotificationListener<ScrollNotification>(
+                            onNotification: _onScroll,
+                            child: SingleChildScrollView(
                             key: ValueKey('page-$i'),
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, i == 2 || i == 4 ? 24 : 96),
                             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                             child: _page(i),
+                            ),
                           ),
                         ),
                       ]),
@@ -174,17 +198,6 @@ class Home extends StatelessWidget {
                         child: Row(children: [
                           tab(0),
                           tab(1),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: Tooltip(
-                              message: app.t('Add transaction'),
-                              child: Material(
-                                color: p.brand,
-                                borderRadius: BorderRadius.circular(15),
-                                child: InkWell(key: const ValueKey('add'), borderRadius: BorderRadius.circular(15), onTap: () => openTxn(null), child: SizedBox(width: 48, height: 48, child: Icon(Icons.add, color: p.onBrand, size: 28))),
-                              ),
-                            ),
-                          ),
                           tab(2),
                           tab(3),
                           tab(4),
@@ -198,6 +211,48 @@ class Home extends StatelessWidget {
           );
         },
       );
+}
+
+/// The round add button floating above the tab bar.
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.visible});
+  final bool visible;
+  @override
+  Widget build(BuildContext context) {
+    final p = pal, still = MediaQuery.disableAnimationsOf(context);
+    final time = still ? Duration.zero : const Duration(milliseconds: 180);
+    return IgnorePointer(
+      ignoring: !visible,
+      child: ExcludeSemantics(
+        excluding: !visible,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: time,
+          child: AnimatedScale(
+            scale: visible ? 1 : .6,
+            duration: time,
+            curve: Curves.easeOut,
+            child: Tooltip(
+              message: app.t('Add transaction'),
+              child: Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.dark ? const [Color(0xff5eead4), Color(0xff2dd4bf)] : const [Color(0xff14927f), Color(0xff0f766e)]),
+                  boxShadow: [BoxShadow(color: p.dark ? const Color(0x80000000) : const Color(0x520f766e), blurRadius: 16, offset: const Offset(0, 6))],
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(key: const ValueKey('add'), customBorder: const CircleBorder(), onTap: () => openTxn(null), child: Icon(Icons.add_rounded, color: p.onBrand, size: 32)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _MonthNav extends StatelessWidget {

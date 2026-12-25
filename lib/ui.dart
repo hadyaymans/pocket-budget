@@ -512,7 +512,7 @@ void toast(String text, {String? undo}) {
     return Positioned(
       left: 20,
       right: 20,
-      bottom: math.max(m.viewInsets.bottom + 20, m.padding.bottom + 88),
+      bottom: math.max(m.viewInsets.bottom + 20, m.padding.bottom + 156),
       child: IgnorePointer(
         ignoring: undo == null,
         child: Center(

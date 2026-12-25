@@ -309,6 +309,29 @@ void main() {
     await settleToast(t);
   });
 
+  testWidgets('the add button floats above the bar and steps aside while scrolling down', (t) async {
+    await start(t, data: sample());
+    double opacity() => t.widget<AnimatedOpacity>(find.ancestor(of: k('add'), matching: find.byType(AnimatedOpacity))).opacity;
+    expect(t.getBottomLeft(k('add')).dy, lessThan(t.getTopLeft(k('tab-0')).dy));
+    expect((t.getCenter(k('add')).dx - 195).abs(), lessThan(1));
+    final page = find.byType(SingleChildScrollView).first;
+    await t.drag(page, const Offset(0, -150));
+    await t.pumpAndSettle();
+    expect(opacity(), 0);
+    await shot(t, '15-scrolling');
+    await t.drag(page, const Offset(0, 60));
+    await t.pumpAndSettle();
+    expect(opacity(), 1);
+    await t.drag(page, const Offset(0, -3000));
+    await t.pumpAndSettle();
+    expect(opacity(), 1);
+    await shot(t, '16-page-end');
+    for (final (i, o) in [(1, 1), (2, 0), (3, 1), (4, 0), (0, 1)]) {
+      await tap(t, k('tab-$i'));
+      expect(opacity(), o, reason: 'tab $i');
+    }
+  });
+
   testWidgets('backup reminder', (t) async {
     final d = sample();
     (d['txns'] as List).addAll([for (var i = 0; i < 5; i++) tx('z$i', 'expense', 5, 'food', 'شاي', '2026-12-1$i')]);
