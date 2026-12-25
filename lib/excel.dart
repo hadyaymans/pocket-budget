@@ -72,7 +72,8 @@ Uint8List buildWorkbook(Budget b, Statement s) {
   var n = 3;
   for (final x in s.rows) {
     n++;
-    final inc = x['type'] == 'income', num a = x['amount'];
+    final inc = x['type'] == 'income';
+    final num a = x['amount'];
     out.write('<row r="$n">${number('A$n', _serial(x['date']), 3)}${text('B$n', ((x['note'] as String?) ?? '').trim(), 4)}${text('C$n', b.cname(b.cat(x['catId'])), 4)}${inc ? number('D$n', a, 5) : blank('D$n', 5)}${inc ? blank('E$n', 5) : number('E$n', a, 5)}</row>');
   }
   final last = n < 4 ? 4 : n, total = last + 1, bal = last + 2;
