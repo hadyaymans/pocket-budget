@@ -94,7 +94,7 @@ class HomeTab extends StatelessWidget {
         Warn([
           for (final c in over)
             () {
-              final s = b.spentIn(m, c['id']), num bg = c['budget'];
+              final num s = b.spentIn(m, c['id']), bg = c['budget'];
               return s > bg ? '⚠️ ${t('{0} is over budget by {1}', [b.cname(c), fmt(r2(s - bg))])}' : '⏳ ${t('{0} has used {1}% of its budget', [b.cname(c), _pct(s, bg)])}';
             }()
         ].join('\n')),
@@ -207,7 +207,8 @@ class _GoalMini extends StatelessWidget {
   final String m;
   @override
   Widget build(BuildContext context) {
-    final sv = app.b.goalSaved(g), gm = app.b.goalMonth(g, m), num target = g['target'];
+    final gm = app.b.goalMonth(g, m);
+    final num sv = app.b.goalSaved(g), target = g['target'];
     return InkWell(
       onTap: () => app.go(2),
       child: Container(
@@ -422,7 +423,8 @@ class _GoalCard extends StatelessWidget {
   final Json g;
   @override
   Widget build(BuildContext context) {
-    final b = app.b, cm = curMonth(), inc = b.income(cm), open = Budget.isOpen(g), sv = b.goalSaved(g), num target = g['target'];
+    final b = app.b, cm = curMonth(), inc = b.income(cm), open = Budget.isOpen(g);
+    final num sv = b.goalSaved(g), target = g['target'];
     final pct = open ? 0 : sv / target * 100, done = !open && sv >= target, r = Budget.ruleFor(g, cm), gm = b.goalMonth(g, cm), rem = r2(math.max<num>(0, target - sv)), paused = g['paused'] == true;
     final num per = paused || r == null ? 0 : (r['type'] == 'percent' ? inc * (r['value'] as num) / 100 : r['value']);
     final String deadline = g['deadline'] ?? '';

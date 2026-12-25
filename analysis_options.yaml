@@ -1,1 +1,6 @@
 include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter is moving its Material widgets to a separate package; the built-in ones still work.
+    deprecated_member_use: ignore

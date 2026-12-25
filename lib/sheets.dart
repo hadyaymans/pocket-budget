@@ -567,7 +567,9 @@ Future<void> openRecurring() => openSheet(
           Rows([
             for (final Json r in app.b.recurring.cast<Json>())
               () {
-                final c = app.b.cat(r['catId']), String end = r['endMonth'] ?? '', active = end.isEmpty || end.compareTo(cm) >= 0;
+                final c = app.b.cat(r['catId']);
+                final String end = r['endMonth'] ?? '';
+                final active = end.isEmpty || end.compareTo(cm) >= 0;
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   _Item(
                     title: _title((r['note'] as String?) ?? '', r['catId']),
