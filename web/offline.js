@@ -2,6 +2,10 @@
 const NAME = 'pocket-budget';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('message', (e) => {
+  const files = [...new Set(e.data)].filter((u) => new URL(u).origin === location.origin);
+  e.waitUntil(caches.open(NAME).then((c) => Promise.all(files.map((u) => c.add(u).catch(() => {})))));
+});
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;

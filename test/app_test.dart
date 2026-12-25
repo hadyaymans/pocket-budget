@@ -93,6 +93,8 @@ void main() {
       f.addFont(File('assets/fonts/Cairo-$x.ttf').readAsBytes().then((b) => ByteData.sublistView(b)));
     }
     await f.load();
+    bundledEmoji = true;
+    await (FontLoader('AppEmoji')..addFont(File('assets/fonts/Emoji.ttf').readAsBytes().then((b) => ByteData.sublistView(b)))).load();
     final icons = File('${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
     if (icons.existsSync()) await (FontLoader('MaterialIcons')..addFont(icons.readAsBytes().then((b) => ByteData.sublistView(b)))).load();
   });

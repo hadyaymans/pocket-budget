@@ -221,7 +221,7 @@ class _GoalMini extends StatelessWidget {
           Text(g['name'], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
           const SizedBox(height: 6),
           if (Budget.isOpen(g)) ...[Muted(t('Ongoing fund')), Fit(t('{0} saved', [fmt(sv)]), size: 14)] else ...[
-            ColoredBox(color: pal.card, child: Bar(sv / target * 100, color: hex(g['color']))),
+            Bar(sv / target * 100, color: hex(g['color']), track: pal.line),
             const SizedBox(height: 6),
             Fit('${fmt(sv)} / ${fmt(target)}', size: 13, color: pal.muted, weight: FontWeight.w400),
           ],

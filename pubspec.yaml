@@ -29,6 +29,10 @@ flutter:
         - asset: assets/fonts/Cairo-Regular.ttf
         - asset: assets/fonts/Cairo-Bold.ttf
           weight: 700
+    # The app's own icons for the web version; phones use their own emoji.
+    - family: AppEmoji
+      fonts:
+        - asset: assets/fonts/Emoji.ttf
 
 flutter_launcher_icons:
   android: true

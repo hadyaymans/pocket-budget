@@ -4,11 +4,15 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'core.dart';
+
+/// Set by the tests, which have no emoji of their own.
+bool bundledEmoji = false;
 
 final navKey = GlobalKey<NavigatorState>();
 
@@ -34,6 +38,7 @@ ThemeData theme() {
   return ThemeData(
     useMaterial3: true,
     fontFamily: 'Cairo',
+    fontFamilyFallback: kIsWeb || bundledEmoji ? const ['AppEmoji'] : null,
     brightness: p.dark ? Brightness.dark : Brightness.light,
     colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff0f766e), brightness: p.dark ? Brightness.dark : Brightness.light).copyWith(primary: p.brand, onPrimary: p.onBrand, surface: p.card, onSurface: p.text, error: p.exp),
     scaffoldBackgroundColor: p.bg,
@@ -162,11 +167,11 @@ class Badge2 extends StatelessWidget {
 }
 
 class Bar extends StatelessWidget {
-  const Bar(this.percent, {super.key, this.color});
+  const Bar(this.percent, {super.key, this.color, this.track});
   final num percent;
-  final Color? color;
+  final Color? color, track;
   @override
-  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: (percent / 100).clamp(0, 1).toDouble(), minHeight: 8, backgroundColor: pal.soft, color: color ?? pal.brand));
+  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: (percent / 100).clamp(0, 1).toDouble(), minHeight: 8, backgroundColor: track ?? pal.soft, color: color ?? pal.brand));
 }
 
 class Warn extends StatelessWidget {

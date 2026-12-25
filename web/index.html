@@ -20,7 +20,18 @@
   <script src="flutter_bootstrap.js" async></script>
   <script>
     // Keeps the app working offline, and asks the browser not to clear its data.
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('offline.js').catch(function () {});
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('offline.js').catch(function () {});
+      // The first visit loads before the worker is ready, so hand it the list of files to save.
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          navigator.serviceWorker.ready.then(function (r) {
+            var files = performance.getEntriesByType('resource').map(function (x) { return x.name; });
+            r.active.postMessage([location.origin + location.pathname].concat(files));
+          });
+        }, 5000);
+      });
+    }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   </script>
 </body>
