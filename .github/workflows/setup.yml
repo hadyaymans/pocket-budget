@@ -1,0 +1,31 @@
+# One-time: creates the Android, iOS and web folders and the lock file, and saves them to the "platforms" branch.
+name: Setup
+on:
+  push:
+    branches: [setup]
+permissions:
+  contents: write
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: |
+          mkdir -p ci
+          flutter --version | tee ci/version.txt
+          flutter create --platforms=android,ios,web --org com.pocketbudget --project-name app .
+          rm -f test/widget_test.dart
+          flutter pub get 2>&1 | tee ci/pub.txt
+          dart run flutter_launcher_icons 2>&1 | tee ci/icons.txt || true
+          flutter analyze 2>&1 | tee ci/analyze.txt || true
+          flutter test --reporter expanded 2>&1 | tail -c 60000 > ci/test.txt || true
+          cp -r test/shots ci/shots || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B platforms
+          git add -A -f ci
+          git add -A
+          git commit -qm "Generated platform folders and check results"
+          git push -f origin platforms

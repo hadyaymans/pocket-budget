@@ -1,0 +1,45 @@
+name: app
+description: Pocket Budget, an Arabic and English expense tracker for Android and iPhone.
+publish_to: none
+version: 7.0.0+100
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  file_selector: ^1.0.3
+  share_plus: ">=11.0.0 <14.0.0"
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_launcher_icons: ^0.14.0
+  flutter_lints: ">=5.0.0 <8.0.0"
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: assets/icon-only.png
+  adaptive_icon_background: assets/icon-background.png
+  adaptive_icon_foreground: assets/icon-foreground.png
+  adaptive_icon_foreground_inset: 0
+  web:
+    generate: true
+    image_path: assets/icon-only.png
+    background_color: "#f4f6f8"
+    theme_color: "#0f766e"
