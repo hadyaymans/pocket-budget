@@ -2,13 +2,14 @@
 
 Arabic and English expense tracker, written in Flutter. One code base for Android, iPhone and the web. The data stays on the device.
 
-Income and expenses with descriptions that complete from earlier records, quick entry ("خمسين جنيه أكل"), monthly repeating items, budgets, savings goals, search over all months, backup files and a PIN lock.
+Income and expenses with descriptions that complete from earlier records, quick entry ("خمسين جنيه أكل"), monthly repeating items, budgets, savings goals, search over all months, Excel export for any month or dates, backup files and a PIN lock.
 
 ## Code
 
 | File | What is in it |
 |---|---|
 | `lib/core.dart` | Dates, amounts, budget and goal maths, suggestions, quick entry |
+| `lib/excel.dart` | The Excel workbook |
 | `lib/app.dart` | Saving, backup reminder, PIN, reading data from the earlier Android version |
 | `lib/screens.dart`, `lib/sheets.dart`, `lib/lock.dart` | Screens, forms and the lock |
 | `test/` | Compares every calculation with the earlier app, and uses the app like a person would |

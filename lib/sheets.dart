@@ -12,6 +12,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'app.dart';
 import 'core.dart';
+import 'excel.dart';
 import 'lock.dart';
 import 'ui.dart';
 
@@ -796,19 +797,22 @@ Future<void> eraseEverything() async {
 
 /* ---------- backup ---------- */
 /// Returns true unless the person closed the share menu without choosing anything.
-Future<bool> _share(BuildContext context, String name, String text, String mime) async {
+Future<bool> _share(BuildContext context, String name, Uint8List bytes, String mime) async {
   // The share menu on iPad needs a place on the screen to open from.
   final box = context.findRenderObject() as RenderBox?;
   final from = box != null && box.hasSize ? box.localToGlobal(Offset.zero) & Size(box.size.width, math.min(box.size.height, 200)) : null;
   try {
-    final r = await SharePlus.instance.share(ShareParams(files: [XFile.fromData(Uint8List.fromList(utf8.encode(text)), mimeType: mime, name: name)], fileNameOverrides: [name], sharePositionOrigin: from));
+    final r = await SharePlus.instance.share(ShareParams(files: [XFile.fromData(bytes, mimeType: mime, name: name)], fileNameOverrides: [name], sharePositionOrigin: from));
     return r.status != ShareResultStatus.dismissed;
   } catch (e) {
     debugPrint('Share failed: $e');
-    toast(_t('The share menu did not open. Use Copy instead.'));
+    toast(_t(mime == 'application/json' ? 'The share menu did not open. Use Copy instead.' : 'The file could not be saved. Try again.'));
     return false;
   }
 }
+
+/// Replaced in tests, which have no share menu.
+Future<bool> Function(BuildContext context, String name, Uint8List bytes, String mime) shareFile = _share;
 
 Future<void> openBackup() {
   final text = app.snapshot();
@@ -818,19 +822,102 @@ Future<void> openBackup() {
   );
 }
 
-Future<void> openCsv() {
-  final l = [...app.b.txIn(app.month).where((x) => x['expected'] != true)]..sort((a, b) => (a['date'] as String).compareTo(b['date']));
-  String cell(Object? v) {
-    final s = '${v ?? ''}';
-    return RegExp('[",\n]').hasMatch(s) ? '"${s.replaceAll('"', '""')}"' : s;
+Future<void> openExcel() => openSheet(_t('Export to Excel'), const ExcelForm());
+
+/// Pick a month or any two dates, see the totals, then save or send the workbook.
+class ExcelForm extends StatefulWidget {
+  const ExcelForm({super.key});
+  @override
+  State<ExcelForm> createState() => _ExcelFormState();
+}
+
+class _ExcelFormState extends State<ExcelForm> {
+  bool period = false, busy = false;
+  String month = app.month;
+  late String from = '$month-01', to = dayInMonth(month, 31);
+
+  void _month(String m) => setState(() {
+        month = m;
+        from = '$m-01';
+        to = dayInMonth(m, 31);
+      });
+
+  Future<String?> _date(String day, {bool year = false}) async {
+    final d = await showDatePicker(context: context, initialDate: DateTime.parse(day), firstDate: DateTime(2000), lastDate: DateTime(2099, 12, 31), initialDatePickerMode: year ? DatePickerMode.year : DatePickerMode.day);
+    return d == null ? null : isoDay(d);
   }
 
-  final rows = [
-    ['Date', 'Type', 'Category', 'Amount', 'Description'].map(_t).toList(),
-    for (final x in l) [x['date'], _t(x['type'] == 'income' ? 'Income' : 'Expense'), app.b.cname(app.b.cat(x['catId'])), numText(x['amount']), x['note'] ?? ''],
-  ];
-  final text = rows.map((r) => r.map(cell).join(',')).join('\n');
-  return openSheet('CSV: ${app.b.monthLabel(app.month)}', _TextOut(text, _t('Paste into Excel or Google Sheets.'), 'pocket-budget-${app.month}.csv', 'text/csv'));
+  Future<void> _export(Statement s) async {
+    if (s.rows.isEmpty) return toast(_t('Nothing was recorded in this period.'));
+    if (busy) return;
+    busy = true;
+    final name = 'pocket-budget-${period ? '$from-to-$to' : month}.xlsx';
+    await shareFile(context, name, buildWorkbook(app.b, s), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    busy = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = statement(app.b, from, to);
+    Widget line(String l, String v, {Color? color, double size = 15}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(children: [Expanded(child: Text(l, style: size > 15 ? bold : null)), const SizedBox(width: 8), Flexible(child: Fit(v, size: size, color: color, align: AlignmentDirectional.centerEnd))]),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Seg({'month': _t('A full month'), 'period': _t('From date to date')}, period ? 'period' : 'month', (v) {
+        period = v == 'period';
+        _month(month);
+      }),
+      const SizedBox(height: 12),
+      if (!period)
+        Row(children: [
+          IconButton(key: const ValueKey('month-back'), tooltip: _t('Previous month'), icon: const Icon(Icons.chevron_left), onPressed: () => _month(addMonths(month, -1))),
+          Expanded(
+            child: _PickBox(app.b.monthLabel(month), Icons.calendar_today_outlined, () async {
+              final d = await _date('$month-01', year: true);
+              if (d != null) _month(monthOf(d));
+            }),
+          ),
+          IconButton(key: const ValueKey('month-next'), tooltip: _t('Next month'), icon: const Icon(Icons.chevron_right), onPressed: () => _month(addMonths(month, 1))),
+        ])
+      else
+        Row(children: [
+          for (final (i, l) in ['From', 'To'].indexed) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Muted(_t(l)),
+                const SizedBox(height: 4),
+                _PickBox(app.b.fullDate(i == 0 ? from : to), Icons.calendar_today_outlined, () async {
+                  final d = await _date(i == 0 ? from : to);
+                  if (d == null) return;
+                  setState(() {
+                    i == 0 ? from = d : to = d;
+                    // Keep the two dates in order.
+                    if (from.compareTo(to) > 0) i == 0 ? to = d : from = d;
+                  });
+                }),
+              ]),
+            ),
+          ],
+        ]),
+      Container(
+        margin: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(color: pal.soft, borderRadius: BorderRadius.circular(12)),
+        child: Column(children: [
+          line(_t('Transactions'), '${s.rows.length}'),
+          line(_t('Income'), _fmt(s.income), color: pal.inc),
+          line(_t('Expenses'), _fmt(s.expense), color: pal.exp),
+          Divider(height: 12, color: pal.line),
+          line(_t('Balance'), _fmt(s.balance), size: 19, color: s.balance < 0 ? pal.exp : null),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      Muted(_t('The file lists every transaction in this period, then the totals and the balance.')),
+      Btns([Btn(_t('Export Excel file'), () => _export(s), kind: BtnKind.primary, key: const ValueKey('export'))]),
+    ]);
+  }
 }
 
 class _TextOut extends StatelessWidget {
@@ -853,8 +940,7 @@ class _TextOut extends StatelessWidget {
             onDone?.call();
           }),
           Btn(_t('Save or send a file'), () async {
-            // The byte mark makes Excel read the Arabic text correctly.
-            if (await _share(context, file, mime == 'text/csv' ? '\ufeff$text' : text, mime)) onDone?.call();
+            if (await shareFile(context, file, Uint8List.fromList(utf8.encode(text)), mime)) onDone?.call();
           }, kind: BtnKind.primary),
         ]),
       ]);

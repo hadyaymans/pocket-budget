@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:app/app.dart';
 import 'package:app/core.dart';
+import 'package:app/excel.dart';
 import 'package:app/main.dart';
 import 'package:app/sheets.dart';
 import 'package:app/ui.dart';
@@ -238,6 +239,48 @@ void main() {
     await settleToast(t);
   });
 
+  testWidgets('Excel export: chosen month, chosen dates, totals and balance', (t) async {
+    final d = sample();
+    (d['txns'] as List).addAll([tx('e1', 'expense', 12.5, 'food', '=1+1 <شاي> & "كيك"', '2026-12-31'), tx('n1', 'income', 40, 'gift', null, '2027-01-01')]);
+    await start(t, data: d);
+    final sent = <(String, Uint8List)>[];
+    final real = shareFile;
+    shareFile = (_, name, bytes, _) async {
+      sent.add((name, bytes));
+      return true;
+    };
+    addTearDown(() => shareFile = real);
+    await tap(t, k('tab-4'));
+    await tap(t, find.text('📄 ${app.t('Export to Excel')}'));
+    // December: 9,000 in; 350 + 50 + 220 + 100 (repeating) + 12.5 out.
+    expect(find.text(app.fmt(8267.5)), findsOneWidget);
+    await shot(t, '11-excel');
+    await tap(t, k('export'));
+    await tap(t, k('month-back'));
+    expect(find.text(app.fmt(80)), findsOneWidget);
+    await tap(t, k('export'));
+    expect([for (final x in sent) x.$1], ['pocket-budget-2026-12.xlsx', 'pocket-budget-2026-11.xlsx']);
+    await tap(t, k('seg-period'));
+    await shot(t, '12-excel-dates');
+    File('test/shots/december.xlsx').writeAsBytesSync(sent.first.$2);
+    final s = statement(app.b, '2026-12-02', '2026-12-04');
+    expect([s.rows.map((x) => x['id']).toList(), s.income, s.expense, s.balance], [['a4', 'b1', 'a6'], 9000, 270, 8730]);
+    final all = statement(app.b, '2000-01-01', '2099-12-31');
+    expect([all.rows.length, all.balance], [app.b.txns.length, r2(app.b.txns.fold<num>(0, (a, x) => a + (x['type'] == 'income' ? x['amount'] : -x['amount'])))]);
+    expect(statement(app.b, '2026-12-01', '2026-12-31').goals, app.b.goalOut('2026-12'));
+    app.s['lang'] = 'en';
+    File('test/shots/all-en.xlsx').writeAsBytesSync(buildWorkbook(app.b, all));
+    // A month with nothing in it is not exported.
+    closeAll();
+    await t.pumpAndSettle();
+    app.month = '2024-01';
+    openExcel();
+    await t.pumpAndSettle();
+    await tap(t, k('export'));
+    expect(sent.length, 2);
+    await settleToast(t);
+  });
+
   testWidgets('backup reminder', (t) async {
     final d = sample();
     (d['txns'] as List).addAll([for (var i = 0; i < 5; i++) tx('z$i', 'expense', 5, 'food', 'شاي', '2026-12-1$i')]);
@@ -316,7 +359,7 @@ void main() {
       }
       for (final open in <Future<void> Function()>[
         () => openTxn(null), () => openTxn(app.b.txns.first), () => openGoal(null), () => openGoal(app.b.goals.first), () => openGoalMoney(app.b.goals.first, 1), //
-        () => openBudget(app.b.cat('food')), () => openCategory(null), openCategories, openRecurring, openDescriptions, openCurrency, openBackup, openCsv, openRestore,
+        () => openBudget(app.b.cat('food')), () => openCategory(null), openCategories, openRecurring, openDescriptions, openCurrency, openBackup, openExcel, openRestore,
       ]) {
         open();
         await t.pumpAndSettle();

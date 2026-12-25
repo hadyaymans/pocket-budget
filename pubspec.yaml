@@ -1,7 +1,7 @@
 name: app
 description: Pocket Budget, an Arabic and English expense tracker for Android and iPhone.
 publish_to: none
-version: 7.0.0+100
+version: 8.0.0+100
 
 environment:
   sdk: ^3.8.0

@@ -550,11 +550,11 @@ class SettingsTab extends StatelessWidget {
         child: Rows([
           row(t('📤 Back up data'), t('Last: {0}', [app.meta['backup'] is String ? b.dayLabel(app.meta['backup']) : t('Never')]), openBackup),
           row(t('📥 Restore from backup'), '', openRestore),
-          row('📄 ${t('Copy {0} as CSV', [b.monthLabel(app.month)])}', '', openCsv),
+          row('📄 ${t('Export to Excel')}', '', openExcel),
           row(t('🗑️ Erase all data'), '', eraseEverything, color: pal.exp),
         ]),
       ),
-      Muted('${t('Pocket Budget · your data stays on this phone.')}\n${t('{0} transactions · {1} goals', [b.txns.length, b.goals.length])} · v7', align: TextAlign.center),
+      Muted('${t('Pocket Budget · your data stays on this phone.')}\n${t('{0} transactions · {1} goals', [b.txns.length, b.goals.length])} · v8', align: TextAlign.center),
     ]);
   }
 }
